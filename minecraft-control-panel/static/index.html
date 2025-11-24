@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Control Servidor Minecraft</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .status-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .status-details {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 18px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #f44336, #da190b);
+            color: white;
+        }
+
+        .btn-refresh {
+            background: linear-gradient(135deg, #2196F3, #0c7cd5);
+            color: white;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+            text-align: left;
+        }
+
+        .info-section strong {
+            color: #333;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            button {
+                font-size: 16px;
+                padding: 15px 20px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Servidor Minecraft</h1>
+        <p class="subtitle">Panel de Control Remoto</p>
+
+        <div class="status-card">
+            <div class="status-text" id="status">🔄 Consultando estado...</div>
+            <div class="status-details" id="details">Conectando con GitHub API...</div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-start" onclick="encenderServidor()" id="btnStart">
+                ▶️ ENCENDER
+            </button>
+            <button class="btn-stop" onclick="apagarServidor()" id="btnStop">
+                ⏹️ APAGAR
+            </button>
+        </div>
+
+        <button class="btn-refresh" onclick="actualizarEstado()" id="btnRefresh" style="width: 100%;">
+            🔄 ACTUALIZAR ESTADO
+        </button>
+
+        <div id="message" class="message"></div>
+
+        <div class="info-section">
+            <strong>ℹ️ Información:</strong><br>
+            • El Codespace tarda ~30-60 segundos en encender<br>
+            • El servidor Minecraft inicia automáticamente<br>
+            • Estado se actualiza cada 15 segundos<br>
+            • Asegúrate de apagar cuando termines de jugar
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.origin;
+        let actualizacionAutomatica;
+
+        function mostrarMensaje(texto, tipo = 'info') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = texto;
+            messageDiv.className = `message ${tipo}`;
+            messageDiv.style.display = 'block';
+
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function deshabilitarBotones(deshabilitar) {
+            document.getElementById('btnStart').disabled = deshabilitar;
+            document.getElementById('btnStop').disabled = deshabilitar;
+            document.getElementById('btnRefresh').disabled = deshabilitar;
+        }
+
+        async function encenderServidor() {
+            deshabilitarBotones(true);
+            document.getElementById('status').innerHTML = '<div class="loader"></div>Encendiendo Codespace...';
+            mostrarMensaje('🔄 Enviando comando de encendido...', 'info');
+
+            try {
+                const response = await fetch(`${API_URL}/api/start`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    mostrarMensaje(data.message, 'success');
+                    setTimeout(() => actualizarEstado(), 3000);
+                } else {
+                    mostrarMensaje(data.message, 'error');
+                    document.getElementById('status').textContent = '❌ Error al encender';
+                }
+            } catch (error) {
+                mostrarMensaje(`❌ Error de conexión: ${error.message}`, 'error');
+                document.getElementById('status').textContent = '❌ Error de conexión';
+            } finally {
+                deshabilitarBotones(false);
+            }
+        }
+
+        async function apagarServidor() {
+            if (!confirm('¿Estás seguro de apagar el servidor?\n\nAsegúrate de que nadie esté jugando.')) {
+                return;
+            }
+
+            deshabilitarBotones(true);
+            document.getElementById('status').innerHTML = '<div class="loader"></div>Apagando Codespace...';
+            mostrarMensaje('🔄 Enviando comando de apagado...', 'info');
+
+            try {
+                const response = await fetch(`${API_URL}/api/stop`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    mostrarMensaje(data.message, 'success');
+                    setTimeout(() => actualizarEstado(), 3000);
+                } else {
+                    mostrarMensaje(data.message, 'error');
+                    document.getElementById('status').textContent = '❌ Error al apagar';
+                }
+            } catch (error) {
+                mostrarMensaje(`❌ Error de conexión: ${error.message}`, 'error');
+                document.getElementById('status').textContent = '❌ Error de conexión';
+            } finally {
+                deshabilitarBotones(false);
+            }
+        }
+
+        async function actualizarEstado() {
+            try {
+                const response = await fetch(`${API_URL}/api/status`);
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('status').textContent = data.status_text;
+                    
+                    let detalles = `Máquina: ${data.machine}`;
+                    if (data.last_used && data.last_used !== 'N/A') {
+                        const fecha = new Date(data.last_used);
+                        detalles += `\nÚltimo uso: ${fecha.toLocaleString('es-AR')}`;
+                    }
+                    document.getElementById('details').textContent = detalles;
+                } else {
+                    document.getElementById('status').textContent = data.status_text;
+                    document.getElementById('details').textContent = data.message || 'Error al consultar estado';
+                }
+            } catch (error) {
+                document.getElementById('status').textContent = '❌ Error de conexión';
+                document.getElementById('details').textContent = error.message;
+            }
+        }
+
+        // Actualizar estado al cargar la página
+        actualizarEstado();
+
+        // Actualizar cada 15 segundos
+        actualizacionAutomatica = setInterval(actualizarEstado, 15000);
+    </script>
+</body>
+</html>
